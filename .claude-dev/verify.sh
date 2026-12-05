@@ -14,4 +14,6 @@ CI=true npx jest --ci
 npm run build:prod
 
 echo "== Client: browser tests (start their own backend and dev server)"
+# browsers come from the image when PLAYWRIGHT_BROWSERS_PATH points to them, otherwise install Chromium
+if [ -z "$PLAYWRIGHT_BROWSERS_PATH" ]; then npx playwright install chromium; fi
 CI=true npx playwright test

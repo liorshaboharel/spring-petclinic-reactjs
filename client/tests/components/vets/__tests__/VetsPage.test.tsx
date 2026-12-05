@@ -95,6 +95,27 @@ describe('VetsPage', () => {
       });
   });
 
+  it('shows an error instead of stale rows when the vets cannot be loaded', () => {
+    return renderPage().then(wrapper => {
+      fetchMock.mockImplementationOnce(() => Promise.resolve(new fetchMock.Response('', { status: 500 })));
+      return selectSpecialty(wrapper, 'radiology').then(() => {
+        expect(wrapper.find('table').length).toBe(0);
+        expect(wrapper.find('.no-vets').length).toBe(0);
+        expect(wrapper.find('.load-error').text()).toBe('The veterinarians could not be loaded.');
+      });
+    });
+  });
+
+  it('still shows the page with "All" when the specialties cannot be loaded', () => {
+    fetchMock.mockImplementation(requestUrl => requestUrl.indexOf('api/specialties') !== -1 ?
+      Promise.resolve(new fetchMock.Response(JSON.stringify({ status: 403 }), { status: 403 })) :
+      backend(requestUrl));
+    return renderPage().then(wrapper => {
+      expect(wrapper.find('select#specialty-filter option').map(o => o.text())).toEqual(['All']);
+      expect(vetNames(wrapper)).toEqual(['James Carter', 'Helen Leary', 'Linda Douglas']);
+    });
+  });
+
   it('ignores a vets response that arrives after another specialty was chosen', () => {
     let resolveSlow;
     return renderPage().then(wrapper => {

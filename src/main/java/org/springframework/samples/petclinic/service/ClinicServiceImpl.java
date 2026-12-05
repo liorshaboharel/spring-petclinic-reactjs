@@ -134,7 +134,7 @@ public class ClinicServiceImpl implements ClinicService {
 	public Collection<Vet> findVetsBySpecialty(String specialtyName) throws DataAccessException {
 		return vetRepository.findAll().stream()
 			.filter(vet -> vet.getSpecialties().stream()
-				.anyMatch(specialty -> specialty.getName().equalsIgnoreCase(specialtyName)))
+				.anyMatch(specialty -> specialtyName.equalsIgnoreCase(specialty.getName())))
 			.collect(Collectors.toList());
 	}
 

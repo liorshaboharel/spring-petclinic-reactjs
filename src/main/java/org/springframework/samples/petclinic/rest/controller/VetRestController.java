@@ -26,6 +26,7 @@ import org.springframework.samples.petclinic.rest.api.VetsApi;
 import org.springframework.samples.petclinic.rest.dto.VetDto;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -56,7 +57,7 @@ public class VetRestController implements VetsApi {
     @PreAuthorize("hasRole(@roles.VET_ADMIN)")
     @Override
     public ResponseEntity<List<VetDto>> listVets(String specialty) {
-        if (specialty != null) {
+        if (StringUtils.hasText(specialty)) {
             // a filter that matches no vet is a valid query: return an empty list, not 404
             return new ResponseEntity<>(new ArrayList<>(vetMapper.toVetDtos(this.clinicService.findVetsBySpecialty(specialty))), HttpStatus.OK);
         }

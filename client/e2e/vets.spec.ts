@@ -13,6 +13,9 @@ const BACKEND_API = 'http://localhost:19966/petclinic/api';
 
 const vetNames = (page: Page) => page.locator('table tbody tr td:first-child');
 
+// the backend does not guarantee an order, so compare sorted texts
+const sortedTexts = async (locator: ReturnType<Page['locator']>) => (await locator.allTextContents()).map(t => t.trim()).sort();
+
 test.describe('Veterinarians page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/vets');
@@ -25,7 +28,9 @@ test.describe('Veterinarians page', () => {
     const filter = page.getByLabel('Specialty');
     await expect(filter).toBeVisible();
     await expect(filter).toHaveValue('');
-    await expect(filter.locator('option')).toHaveText(['All', 'radiology', 'surgery', 'dentistry']);
+    await expect(filter.locator('option')).toHaveCount(4);
+    await expect(filter.locator('option').first()).toHaveText('All');
+    expect(await sortedTexts(filter.locator('option'))).toEqual(['All', 'dentistry', 'radiology', 'surgery']);
 
     // the filter sits above the table
     const filterBox = await filter.boundingBox();
@@ -40,7 +45,8 @@ test.describe('Veterinarians page', () => {
     await page.getByLabel('Specialty').selectOption('radiology');
     await request;
 
-    await expect(vetNames(page)).toHaveText(['Helen Leary', 'Henry Stevens']);
+    await expect(vetNames(page)).toHaveCount(2);
+    expect(await sortedTexts(vetNames(page))).toEqual(['Helen Leary', 'Henry Stevens']);
     await screenshot(page, 'vets-radiology.png');
 
     await page.getByLabel('Specialty').selectOption({ label: 'All' });

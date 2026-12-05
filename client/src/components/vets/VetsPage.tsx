@@ -15,20 +15,27 @@ interface IVetsPageState {
   vets: IVet[];
   specialties: ISpecialty[];
   selectedSpecialty: string;
+  loadError: boolean;
 }
+
+/** JSON body of a successful response; rejects for an HTTP error status */
+const json = (response: Response): Promise<any> =>
+  response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status} for ${response.url}`));
 
 export default class VetsPage extends React.Component<void, IVetsPageState> {
   constructor() {
     super();
 
-    this.state = { vets: [], specialties: [], selectedSpecialty: ALL_SPECIALTIES };
+    this.state = { vets: [], specialties: [], selectedSpecialty: ALL_SPECIALTIES, loadError: false };
     this.onSpecialtyChange = this.onSpecialtyChange.bind(this);
   }
 
   componentDidMount() {
     fetch(url('api/specialties'))
-      .then(response => response.json())
-      .then(specialties => this.setState({ specialties } as IVetsPageState));
+      .then(json)
+      // without the specialties, the filter just offers "All"
+      .then(specialties => this.setState({ specialties: Array.isArray(specialties) ? specialties : [] } as IVetsPageState))
+      .catch(error => console.error('Could not load the specialties', error));
 
     return this.fetchVets(ALL_SPECIALTIES);
   }
@@ -40,18 +47,25 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
   }
 
   fetchVets(specialty: string) {
+    // ignore a response that arrives after the user picked another specialty
+    const isCurrent = () => specialty === this.state.selectedSpecialty;
     return fetch(vetsUrl(specialty))
-      .then(response => response.json())
+      .then(json)
       .then(vets => {
-        // ignore a response that arrives after the user picked another specialty
-        if (specialty === this.state.selectedSpecialty) {
-          this.setState({ vets } as IVetsPageState);
+        if (isCurrent()) {
+          this.setState({ vets, loadError: false } as IVetsPageState);
+        }
+      })
+      .catch(error => {
+        console.error('Could not load the veterinarians', error);
+        if (isCurrent()) {
+          this.setState({ vets: [], loadError: true } as IVetsPageState);
         }
       });
   }
 
   render() {
-    const { vets, specialties, selectedSpecialty } = this.state;
+    const { vets, specialties, selectedSpecialty, loadError } = this.state;
 
     if (!vets) {
       return <h2>Veterinarians</h2>;
@@ -70,25 +84,27 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
             </select>
           </div>
         </div>
-        {vets.length === 0 && selectedSpecialty !== ALL_SPECIALTIES ?
-          <p className='no-vets'>No veterinarians with this specialty</p> :
-          <table className='table table-striped'>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Specialties</th>
-              </tr>
-            </thead>
-            <tbody>
-              {vets.map(vet => (
-                <tr key={vet.id}>
-                  <td>{vet.firstName} {vet.lastName}</td>
-                  <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join(', ') : 'none'}</td>
+        {loadError ?
+          <p className='text-danger load-error'>The veterinarians could not be loaded.</p> :
+          vets.length === 0 && selectedSpecialty !== ALL_SPECIALTIES ?
+            <p className='no-vets'>No veterinarians with this specialty</p> :
+            <table className='table table-striped'>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Specialties</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        }
+              </thead>
+              <tbody>
+                {vets.map(vet => (
+                  <tr key={vet.id}>
+                    <td>{vet.firstName} {vet.lastName}</td>
+                    <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join(', ') : 'none'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          }
       </span>
     );
   }

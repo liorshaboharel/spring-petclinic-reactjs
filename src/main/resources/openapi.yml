@@ -1527,7 +1527,7 @@ paths:
       parameters:
         - name: specialty
           in: query
-          description: Name of a specialty (case-insensitive). Only vets with this specialty are returned; an unknown specialty gives an empty array.
+          description: Name of a specialty (case-insensitive). Only vets with this specialty are returned; an unknown specialty gives an empty array. A blank value means no filter.
           required: false
           schema:
             type: string
