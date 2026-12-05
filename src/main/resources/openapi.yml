@@ -1523,7 +1523,15 @@ paths:
         - vet
       operationId: listVets
       summary: Lists vets
-      description: Returns an array of vets.
+      description: Returns an array of vets, optionally only those with a given specialty.
+      parameters:
+        - name: specialty
+          in: query
+          description: Name of a specialty (case-insensitive). Only vets with this specialty are returned; an unknown specialty gives an empty array. A blank value means no filter.
+          required: false
+          schema:
+            type: string
+            example: radiology
       responses:
         200:
           description: Vets found and returned.

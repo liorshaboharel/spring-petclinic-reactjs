@@ -175,6 +175,18 @@ abstract class AbstractClinicServiceTests {
     }
 
     @Test
+    void shouldFindVetsBySpecialtyIgnoringCase() {
+        Collection<Vet> vets = this.clinicService.findVetsBySpecialty("RadioLogy");
+
+        assertThat(vets).extracting(Vet::getLastName).containsExactlyInAnyOrder("Leary", "Stevens");
+    }
+
+    @Test
+    void shouldFindNoVetsForUnknownSpecialty() {
+        assertThat(this.clinicService.findVetsBySpecialty("astrology")).isEmpty();
+    }
+
+    @Test
     @Transactional
     void shouldAddNewVisitForPet() {
         Pet pet7 = this.clinicService.findPetById(7);

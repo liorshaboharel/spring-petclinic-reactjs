@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -126,6 +127,15 @@ public class ClinicServiceImpl implements ClinicService {
 	@Transactional(readOnly = true)
 	public Collection<Vet> findAllVets() throws DataAccessException {
 		return vetRepository.findAll();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Collection<Vet> findVetsBySpecialty(String specialtyName) throws DataAccessException {
+		return vetRepository.findAll().stream()
+			.filter(vet -> vet.getSpecialties().stream()
+				.anyMatch(specialty -> specialtyName.equalsIgnoreCase(specialty.getName())))
+			.collect(Collectors.toList());
 	}
 
 	@Override
