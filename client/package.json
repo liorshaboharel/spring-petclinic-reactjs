@@ -9,7 +9,8 @@
     "test:watch": "jest --watchAll --no-cache",
     "start": "node server.js",
     "build:clean": "rimraf ./public/dist && webpack --config webpack.config.js",
-    "build:prod": "rimraf ./public/dist && NODE_ENV=production webpack --config webpack.config.prod.js"
+    "build:prod": "rimraf ./public/dist && NODE_ENV=production webpack --config webpack.config.prod.js",
+    "test:e2e": "playwright test"
   },
   "author": "Nils Hartmann",
   "license": "ISC",
@@ -26,6 +27,7 @@
     "whatwg-fetch": "^1.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/classnames": "0.0.32",
     "@types/enzyme": "2.7.1",
     "@types/history": "2.0.49",

@@ -12,3 +12,6 @@ cd client
 npm ci --no-audit --no-fund
 CI=true npx jest --ci
 npm run build:prod
+
+echo "== Client: browser tests (start their own backend and dev server)"
+CI=true npx playwright test
