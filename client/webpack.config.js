@@ -1,10 +1,10 @@
 const path = require('path');
 const webpack = require('webpack');
 
-const port = process.env.PORT || 3000;
-
 const entries = [
-  'webpack-dev-server/client?http://localhost:' + port,
+  // relative URL: the live-reload socket connects to the page's own origin,
+  // so the dev server also works behind a reverse proxy
+  'webpack-dev-server/client?/',
   'webpack/hot/only-dev-server',
   'react-hot-loader/patch',
   './src/main.tsx'
@@ -24,7 +24,8 @@ module.exports = {
   plugins: [
     new webpack.HotModuleReplacementPlugin(),
     new webpack.DefinePlugin({
-      __API_SERVER_URL__: JSON.stringify('http://localhost:9966/petclinic')
+      // relative URL: API calls go to the dev server, which proxies them to the backend (see server.js)
+      __API_SERVER_URL__: JSON.stringify('/petclinic')
     })
   ],
   resolve: {

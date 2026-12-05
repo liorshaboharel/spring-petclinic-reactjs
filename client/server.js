@@ -13,6 +13,8 @@ var config = require('./webpack.config');
 
 // Tools like Cloud9 rely on this.
 var port = process.env.PORT || 3000;
+// Backend the dev server proxies /petclinic/* (the REST API) to.
+var apiServer = process.env.API_SERVER || 'http://localhost:9966';
 var compiler;
 var handleCompile;
 
@@ -215,6 +217,10 @@ function runDevServer(port, protocol) {
     // to CSS are currently hot reloaded. JS changes will refresh the browser.
     hot: true,
     historyApiFallback: true,
+    // Forward API calls to the Spring Boot backend, so the browser only talks to this server
+    proxy: {
+      '/petclinic/**': { target: apiServer, secure: false }
+    },
     // It is important to tell WebpackDevServer to use the same "root" path
     // as we specified in the config. In development, we always serve from /.
     publicPath: config.output.publicPath,
