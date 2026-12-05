@@ -55,7 +55,11 @@ public class VetRestController implements VetsApi {
 
     @PreAuthorize("hasRole(@roles.VET_ADMIN)")
     @Override
-    public ResponseEntity<List<VetDto>> listVets() {
+    public ResponseEntity<List<VetDto>> listVets(String specialty) {
+        if (specialty != null) {
+            // a filter that matches no vet is a valid query: return an empty list, not 404
+            return new ResponseEntity<>(new ArrayList<>(vetMapper.toVetDtos(this.clinicService.findVetsBySpecialty(specialty))), HttpStatus.OK);
+        }
         List<VetDto> vets = new ArrayList<>();
         vets.addAll(vetMapper.toVetDtos(this.clinicService.findAllVets()));
         if (vets.isEmpty()) {

@@ -39,6 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -135,6 +137,31 @@ class VetRestControllerTests {
         this.mockMvc.perform(get("/api/vets/")
         	.accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles="VET_ADMIN")
+    void testGetVetsBySpecialtySuccess() throws Exception {
+        given(this.clinicService.findVetsBySpecialty("Radiology")).willReturn(List.of(vets.get(1)));
+        this.mockMvc.perform(get("/api/vets").param("specialty", "Radiology")
+            .accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("application/json"))
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$.[0].id").value(2))
+            .andExpect(jsonPath("$.[0].firstName").value("Helen"));
+        verify(this.clinicService, never()).findAllVets();
+    }
+
+    @Test
+    @WithMockUser(roles="VET_ADMIN")
+    void testGetVetsByUnknownSpecialtyReturnsEmptyList() throws Exception {
+        given(this.clinicService.findVetsBySpecialty("astrology")).willReturn(new ArrayList<>());
+        this.mockMvc.perform(get("/api/vets").param("specialty", "astrology")
+            .accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("application/json"))
+            .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
